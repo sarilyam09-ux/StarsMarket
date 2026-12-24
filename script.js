@@ -569,6 +569,19 @@ function renderCart() {
             price.append(oldPrice,newPrice);
         } else {
             price.textContent=itemTotal.toLocaleString("ru-RU")+" 🪙";
+            // ОБНОВЛЕНИЕ СЧЁТЧИКА КОРЗИНЫ
+
+const cartCount = getElement("#cartCount");
+
+if(cartCount) {
+    const count = currentUser.cart.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+    );
+
+    cartCount.textContent = count > 99 ? "99+" : count;
+    cartCount.style.display = count > 0 ? "inline-flex" : "none";
+}
         }
 
         const remove=document.createElement("button");
