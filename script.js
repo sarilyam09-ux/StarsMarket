@@ -1398,7 +1398,31 @@ function resetTestData() {
     localStorage.removeItem("starsMarketUsers");
     location.reload();
 }
+getElement("#deleteAllDataButton")?.addEventListener("click", () => {
+    if (!currentUser || currentUser.name !== "ILjas") {
+        alert("Нет доступа!");
+        return;
+    }
 
+    const enteredCode = prompt("Введите секретный код:");
+
+    if (enteredCode === null) return;
+
+    // Впиши свой секретный код самостоятельно.
+    if (enteredCode !== "ТВОЙ_СЕКРЕТНЫЙ_КОД") {
+        alert("Неверный код!");
+        return;
+    }
+
+    if (!confirm("Удалить все данные без возможности восстановления?")) {
+        return;
+    }
+
+    localStorage.removeItem("starsMarketUsers");
+    localStorage.removeItem("starsMarketCurrentUser");
+
+    location.reload();
+});
 
 // ЗАПУСК
 
