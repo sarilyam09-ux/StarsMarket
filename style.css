@@ -520,10 +520,30 @@ button:hover {
 .nav-item span:first-child {
     font-size: 21px;
 }
+/* КРАСНЫЙ СЧЁТЧИК КОРЗИНЫ */
+
+#cartCount {
+    position: absolute;
+    top: -5px;
+    right: 8px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #ed334f;
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: bold;
+    z-index: 10;
+}
 
 .nav-item.active {
     color: #b68cff;
 }
+
 
 
 /* =================================
