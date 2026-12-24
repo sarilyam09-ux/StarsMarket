@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StarsMarket</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ЭКРАН ВХОДА -->
+    <div id="loginScreen" class="auth-screen">
+        <div class="auth-box">
+
+            <h1>⭐ StarsMarket</h1>
+            <p class="auth-subtitle">Добро пожаловать!</p>
+
+            <form id="loginForm">
+                <h2>Вход</h2>
+
+                <input type="text" id="loginUsername" placeholder="Логин" required>
+
+                <div class="password-field">
+                    <input type="password" id="loginPassword" placeholder="Пароль" required>
+                    <button type="button" class="password-toggle"
+                        data-password-target="loginPassword"
+                        aria-label="Показать пароль" aria-pressed="false">👁</button>
+                </div>
+
+                <p id="loginError" class="error"></p>
+
+                <button type="button" id="loginButton">Войти</button>
+
+                <p class="auth-link">
+                    Нет аккаунта?
+                    <a href="#" id="showRegister">Регистрация</a>
+                </p>
+            </form>
+
+            <!-- РЕГИСТРАЦИЯ -->
+            <form id="registerForm" hidden>
+                <h2>Регистрация</h2>
+
+                <input type="text" id="registerUsername" placeholder="Придумай логин" required>
+
+                <div class="password-field">
+                    <input type="password" id="registerPassword" placeholder="Придумай пароль" required>
+                    <button type="button" class="password-toggle"
+                        data-password-target="registerPassword"
+                        aria-label="Показать пароль" aria-pressed="false">👁</button>
+                </div>
+
+                <p id="registerError" class="error"></p>
+
+                <button type="button" id="registerButton">Зарегистрироваться</button>
+
+                <p class="auth-link">
+                    Уже есть аккаунт?
+                    <a href="#" id="showLogin">Войти</a>
+                </p>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+    <div id="app" hidden>
+
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+        <header class="top-header">
+    <h1>⭐ StarsMarket</h1>
+
+    <div class="header-actions">
+        <button id="themeToggle" class="theme-toggle">
+            ☀️ Светлая тема
+        </button>
+
+        <div class="header-balance">
+            🪙 <span id="headerBalance">0</span>
+        </div>
+        </div>
+    </header>
+
+        <!-- КАТЕГОРИИ -->
+        <div class="categories">
+            <button class="category active" data-category="LITE">LITE</button>
+            <button class="category" data-category="MEDIUM">MEDIUM</button>
+            <button class="category" data-category="HIGH">HIGH</button>
+        </div>
+
+        <!-- СТРАНИЦЫ -->
+        <main class="main-content">
+
+            <!-- ГЛАВНАЯ -->
+            <section id="home" class="page-section active-page">
+                <h2>Товары</h2>
+                <div class="products"></div>
+            </section>
+
+            <!-- КОРЗИНА -->
+            <section id="cart" class="page-section">
+                <h2>🛒 Корзина</h2>
+                <div id="cartItems"></div>
+                <div class="cart-total">
+                    Итого: <span id="cartTotal">0</span> 🪙
+                </div>
+                <button id="buyAllButton" class="main-button">Купить всё</button>
+            </section>
+
+            <!-- АККАУНТ -->
+            <section id="account" class="page-section">
+                <h2>👤 Мой аккаунт</h2>
+
+                <div class="account-card">
+                    <h3 id="accountName">Пользователь</h3>
+                    <p id="accountRole">Участник</p>
+                    <div class="account-balance">
+                        🪙 Баланс:
+                        <span id="accountBalance">0</span>
+                    </div>
+
+                    <!-- СКРЫТАЯ ПАСХАЛКА -->
+                    <details class="birthday-details">
+                        <summary>Дополнительно</summary>
+                        <div class="birthday-settings">
+                            <label for="birthdayInput">Дата рождения:</label>
+                            <input type="date" id="birthdayInput">
+                            <button type="button" id="saveBirthdayButton">Сохранить</button>
+                            <p id="birthdayMessage"></p>
+                        </div>
+                    </details>
+                </div>
+
+                <h3>История покупок</h3>
+                <div id="purchaseHistory"></div>
+
+                <button id="logoutButton" class="logout-button">
+                    Выйти из аккаунта
+                </button>
+            </section>
+
+            <!-- УВЕДОМЛЕНИЯ -->
+            <section id="notifications" class="page-section">
+                <h2>🔔 Уведомления</h2>
+                <button onclick="markNotificationsRead()">Прочитать все</button>
+                <button onclick="clearNotifications()">Очистить</button>
+                <div id="notificationsList"></div>
+            </section>
+
+            <!-- АДМИН-ПАНЕЛЬ -->
+            <section id="admin" class="page-section">
+
+                <div id="adminDenied" style="display:none">
+                    <h2>⛔ Доступ запрещён</h2>
+                    <p>Эта страница доступна только администраторам.</p>
+                </div>
+
+                <div id="adminPanel" style="display:none">
+                    <h2>⚙️ Админ-панель</h2>
+                    <button id="adminLogoutButton" class="logout-button" type="button">
+                        🚪 Выйти из аккаунта
+                    </button>
+
+                    <!-- УПРАВЛЕНИЕ МОНЕТАМИ -->
+                    <div class="admin-card">
+                        <h3>🪙 Управление монетами</h3>
+
+                        <label>Выбрать аккаунт:</label>
+                        <select id="targetUser"></select>
+
+                        <label>Количество монет:</label>
+                        <input type="number" id="coinAmount" min="1" placeholder="Количество">
+
+                        <label>Причина:</label>
+                        <input type="text" id="coinReason" placeholder="Причина операции">
+
+                        <div class="admin-buttons">
+                            <button id="giveCoinsButton" class="give-button">Начислить</button>
+                            <button id="takeCoinsButton" class="take-button">Забрать</button>
+                        </div>
+                    </div>
+                    <!-- УЧАСТНИКИ -->
+                    <div class="admin-card">
+                        <h3>👥 Участники</h3>
+                        <div id="adminUsers"></div>
+                    </div>
+
+                    <!-- ТОВАРЫ -->
+                    <div class="admin-card">
+                        <h3>📦 Все товары</h3>
+                        <div id="adminProducts"></div>
+                    </div>
+
+                    <!-- КОРЗИНЫ -->
+                    <div class="admin-card">
+                        <h3>🛒 Корзины пользователей</h3>
+                        <div id="adminCarts"></div>
+                    </div>
+
+                    <!-- ПОКУПКИ -->
+                    <div class="admin-card">
+                        <h3>📜 Покупки пользователей</h3>
+                        <div id="adminPurchases"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home">
+                <span>🏠</span> Главная
+            </button>
+
+            <button class="nav-item" data-page="cart">
+                <span>🛒</span> Корзина
+            </button>
+
+            <button class="nav-item" data-page="notifications">
+                <span>🔔</span>
+                <span id="notificationCount" class="notification-count" style="display:none">0</span>
+                Уведомления
+            </button>
+
+            <button class="nav-item" id="accountNavButton" data-page="account">
+                <span>👤</span> Аккаунт
+            </button>
+            <button class="nav-item" id="logoutNavButton" type="button" style="display:none">
+                <span>🚪</span> Выйти
+            </button>
+
+            <button class="nav-item" id="adminNavButton" data-page="admin" style="display:none">
+                <span>⚙️</span> Админ
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <audio id="paymentSound" src="oplata.mp3" preload="auto"></audio>
+    <audio id="birthdaySound" src="DENR.mp3" preload="auto" loop></audio>
+    <audio id="iljasLobbyMusic" src="iljas-theme.mp3" preload="auto" loop></audio>
+    <audio id="cartAddSound" src="Zvyk_korzini.mp3" preload="auto"></audio>
+    <audio id="cartRemoveSound" src="Zvyk_udaleniya.mp3" preload="auto"></audio>
+    <script src="script.js"></script>
+
+</body>
+</html>
