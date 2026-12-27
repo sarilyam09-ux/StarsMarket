@@ -91,7 +91,7 @@ async function restoreSession() {
 // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ ИЗ SUPABASE
 // ==========================================
 
-async function getRegisteredUsers() {
+async function loadRegisteredUsers() {
     const { data, error } = await supabaseClient
         .from("profiles")
         .select("id, username, email, role, balance, birthday")
@@ -1107,7 +1107,11 @@ function renderAdminUsers() {
     if(!getRegisteredUsers().length)
         container.textContent="Участников пока нет.";
 }
+let registeredUsersCache = [];
 
+function getRegisteredUsers() {
+    return registeredUsersCache;
+}
 
 // ИСТОРИЯ УЧАСТНИКА
 
