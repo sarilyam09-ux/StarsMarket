@@ -333,7 +333,7 @@ async function login() {
         return;
     }
 
-    alert("Вход выполнен!");
+    await restoreSession();
     location.reload();
 }
     // Запоминаем ID аккаунта, чтобы восстановить вход после перезагрузки.
