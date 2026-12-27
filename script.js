@@ -165,16 +165,33 @@ function renderBirthdayPrice(element,originalPrice,user) {
 
 
 // СОХРАНЕНИЕ
+// СОХРАНЕНИЕ ДАННЫХ
 
-function saveData() {
-    try {
-        localStorage.setItem("starsMarketUsers",JSON.stringify(users));
-    } catch(error) {
-        console.error(error);
-        alert("Ошибка сохранения данных!");
+async function saveData() {
+    // Сохраняем локальные административные аккаунты
+    localStorage.setItem("starsMarketUsers", JSON.stringify(users));
+
+    // Сохраняем баланс пользователя в Supabase
+    if (!currentUser) return;
+
+    const { data: { user }, error: authError } =
+        await supabaseClient.auth.getUser();
+
+    if (authError || !user || user.id !== currentUser.id) {
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("profiles")
+        .update({
+            balance: currentUser.balance ?? 0
+        })
+        .eq("id", user.id);
+
+    if (error) {
+        console.error("Ошибка сохранения баланса:", error);
     }
 }
-
 
 // ЗАГРУЗКА
 
