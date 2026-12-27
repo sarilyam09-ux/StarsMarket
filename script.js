@@ -388,9 +388,6 @@ async function login() {
 }
 
 getElement("#loginButton")?.addEventListener("click", login);
-getElement("#loginButton")?.addEventListener("click",login);
-
-
 // ВЫХОД
 
 async function logout() {
