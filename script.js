@@ -296,26 +296,27 @@ getElement("#registerButton")?.addEventListener("click",registerUser);
 
 // ВХОД
 
-function login() {
-    const username=getElement("#loginUsername").value.trim();
-    const password=getElement("#loginPassword").value;
-    const error=getElement("#loginError");
+async function login() {
+    const username = getElement("#loginUsername").value.trim();
+    const password = getElement("#loginPassword").value;
+    const error = getElement("#loginError");
 
-    const user=users.find(user=>
-        user.name.toLowerCase()===username.toLowerCase()&&
-        user.password===password
-    );
+    const email = username.toLowerCase() + "@starsmarket.local";
 
-    if(!user) {
-        error.textContent="Неверный логин или пароль!";
+    const { data, error: authError } =
+        await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+    if (authError) {
+        error.textContent = "Неверный логин или пароль!";
         return;
     }
 
-    currentUser=user;
-    document.body.classList.toggle(
-    "iljas-user",
-    user.name.toLowerCase() === "iljas"
-);
+    alert("Вход выполнен!");
+    location.reload();
+}
     // Запоминаем ID аккаунта, чтобы восстановить вход после перезагрузки.
     localStorage.setItem("starsMarketCurrentUser", user.id);
 
