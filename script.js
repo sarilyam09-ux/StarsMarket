@@ -326,8 +326,6 @@ async function registerUser() {
 }
 
 getElement("#registerButton")?.addEventListener("click",registerUser);
-
-
 // ВХОД
 
 async function login() {
@@ -337,7 +335,7 @@ async function login() {
 
     const email = username.toLowerCase() + "@starsmarket.local";
 
-    const { data, error: authError } =
+    const { error: authError } =
         await supabaseClient.auth.signInWithPassword({
             email,
             password
@@ -349,16 +347,17 @@ async function login() {
     }
 
     await restoreSession();
-    location.reload();
-}
-    // Запоминаем ID аккаунта, чтобы восстановить вход после перезагрузки.
-    localStorage.setItem("starsMarketCurrentUser", user.id);
 
-    error.textContent="";
-    getElement("#loginPassword").value="";
+    if (!currentUser) {
+        error.textContent = "Не удалось загрузить профиль!";
+        return;
+    }
 
-    getElement("#loginScreen").style.display="none";
-    getElement("#app").hidden=false;
+    error.textContent = "";
+
+    getElement("#loginPassword").value = "";
+    getElement("#loginScreen").style.display = "none";
+    getElement("#app").hidden = false;
 
     updateBalance();
     renderProducts();
@@ -371,6 +370,7 @@ async function login() {
     playBirthdayMusic();
 }
 
+getElement("#loginButton")?.addEventListener("click", login);
 getElement("#loginButton")?.addEventListener("click",login);
 
 
@@ -1450,49 +1450,39 @@ getElement("#deleteAllDataButton")?.addEventListener("click", () => {
 
 // ЗАПУСК
 
-function initializeMarket() {
-    const app=getElement("#app");
-    const loginScreen=getElement("#loginScreen");
-    const savedUserId=localStorage.getItem("starsMarketCurrentUser");
+// ЗАПУСК ЧЕРЕЗ SUPABASE
 
-    // Пользователи уже загружены функцией loadData() выше.
-    const savedUser=users.find(user=>user.id===savedUserId);
+async function initializeMarket() {
+    const app = getElement("#app");
+    const loginScreen = getElement("#loginScreen");
 
-    if(savedUser) {
-        currentUser=savedUser;
+    if (app) app.hidden = true;
+    if (loginScreen) loginScreen.style.display = "flex";
 
-        if(app) app.hidden=false;
-        if(loginScreen) loginScreen.style.display="none";
+    if (registerForm) registerForm.hidden = true;
+    if (loginForm) loginForm.hidden = false;
 
-        if(registerForm) registerForm.hidden=true;
-        if(loginForm) loginForm.hidden=false;
+    await restoreSession();
 
-        updateBalance();
-        renderProducts();
-        renderCart();
-        renderHistory();
-        renderNotifications();
-        updateAdminPanel();
-        showPage("home");
-        applyUserDesign();
-        playBirthdayMusic();
+    if (!currentUser) {
+        if (app) app.hidden = true;
+        if (loginScreen) loginScreen.style.display = "flex";
         return;
     }
 
-    // Если сохранённый аккаунт не найден, очищаем устаревшую сессию.
-    if(savedUserId) localStorage.removeItem("starsMarketCurrentUser");
+    if (app) app.hidden = false;
+    if (loginScreen) loginScreen.style.display = "none";
 
-    currentUser=null;
-    if(app) app.hidden=true;
-    if(loginScreen) loginScreen.style.display="flex";
-
-    if(registerForm) registerForm.hidden=true;
-    if(loginForm) loginForm.hidden=false;
-
-    const button=getElement("#adminNavButton");
-    if(button) button.style.display="none";
+    updateBalance();
+    renderProducts();
+    renderCart();
+    renderHistory();
+    renderNotifications();
+    updateAdminPanel();
+    showPage("home");
+    applyUserDesign();
+    playBirthdayMusic();
 }
-
 initializeMarket();
 
 // ==========================================
