@@ -86,6 +86,37 @@ async function restoreSession() {
         notifications: []
     };
 }
+
+// ==========================================
+// ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ ИЗ SUPABASE
+// ==========================================
+
+async function getRegisteredUsers() {
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, username, email, role, balance, birthday")
+        .neq("role", "admin");
+
+    if (error) {
+        console.error("Ошибка загрузки пользователей:", error);
+        alert("Не удалось загрузить список пользователей!");
+        return [];
+    }
+
+    return (data || []).map(profile => ({
+        id: profile.id,
+        name: profile.username,
+        email: profile.email,
+        role: profile.role,
+        balance: profile.balance ?? 0,
+        birthday: profile.birthday ?? null,
+        history: [],
+        cart: [],
+        coinHistory: [],
+        notifications: []
+    }));
+}
+
 let selectedCategory="LITE";
 
 
