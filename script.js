@@ -342,18 +342,10 @@ getElement("#loginButton")?.addEventListener("click",login);
 
 // ВЫХОД
 
-function logout() {
-    stopBirthdayMusic();
-    currentUser=null;
-    document.body.classList.remove("iljas-theme");
-    // Удаляем сохранённую сессию только при явном выходе.
-    localStorage.removeItem("starsMarketCurrentUser");
-    getElement("#app").hidden=true;
-    getElement("#loginScreen").style.display="flex";
-    loginForm.hidden=false;
-    registerForm.hidden=true;
-    getElement("#loginUsername").value="";
-    getElement("#loginPassword").value="";
+async function logout() {
+    await supabaseClient.auth.signOut();
+    currentUser = null;
+    location.reload();
 }
 
 getElement("#logoutButton")?.addEventListener("click",logout);
