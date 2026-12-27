@@ -1333,7 +1333,12 @@ function renderTargetUsers() {
     const previous=select.value;
     select.innerHTML="";
 
-    users.forEach(user=>{
+    const allTargets = [
+    ...users.filter(user => user.role === "admin"),
+    ...getRegisteredUsers()
+    ];
+
+    allTargets.forEach(user => {
         const option=document.createElement("option");
         option.value=user.id;
         option.textContent=user.name+
