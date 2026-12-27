@@ -73,7 +73,7 @@ async function restoreSession() {
         return;
     }
 
-    currentUser = {
+    currentUser = { 
         id: profile.id,
         name: profile.username,
         email: profile.email,
@@ -1441,78 +1441,9 @@ async function changeUserCoins(targetId, amount, reason, operation) {
 
     return true;
 }
-
-    const target=users.find(user=>user.id===targetId);
-
-    if(!target) {
-        alert("Аккаунт не найден!");
-        return false;
-    }
-
-    if(!Number.isSafeInteger(amount)||amount<=0) {
-        alert("Неверное количество монет!");
-        return false;
-    }
-
-    if(!reason.trim()) {
-        alert("Укажи причину!");
-        return false;
-    }
-
-    // Бесконечный баланс администратора
-    if(target.role==="admin") {
-        if(operation==="take") {
-            alert("У администратора бесконечный баланс. Списать монеты невозможно.");
-            return false;
-        }
-
-        alert("У администратора уже бесконечное количество монет.");
-        return false;
-    }
-
-    if(operation==="take"&&target.balance<amount) {
-        alert("У участника недостаточно монет!");
-        return false;
-    }
-
-    const newBalance=operation==="give"
-        ?target.balance+amount
-        :target.balance-amount;
-
-    if(!Number.isSafeInteger(newBalance)||newBalance<0) {
-        alert("Недопустимый баланс!");
-        return false;
-    }
-
-    target.balance=newBalance;
-
-    target.coinHistory.push({
-        amount:operation==="give"?amount:-amount,
-        reason:reason,
-        date:new Date().toLocaleString("ru-RU"),
-        admin:currentUser.name
-    });
-
-    saveData();
-
-    addNotificationForUser(
-        target,
-        operation==="give"
-            ?"Вам начислено "+amount+" монет. Причина: "+reason
-            :"У вас списано "+amount+" монет. Причина: "+reason,
-        operation==="give"?"success":"info"
-    );
-
-    renderAdminUsers();
-    renderTargetUsers();
-
-    alert("Новый баланс "+target.name+": "+target.balance+" монет.");
-
-    return true;
-}
 // НАЧИСЛЕНИЕ
 
-getElement("#giveCoinsButton")?.addEventListener("click",()=>{
+getElement("#giveCoinsButton")?.addEventListener("click", async ()=>{
     if(!isAdmin()) return;
 
     const target=getElement("#targetUser").value;
@@ -1528,7 +1459,7 @@ getElement("#giveCoinsButton")?.addEventListener("click",()=>{
 
 // СПИСАНИЕ
 
-getElement("#takeCoinsButton")?.addEventListener("click",()=>{
+getElement("#takeCoinsButton")?.addEventListener("click", async ()=>{
     if(!isAdmin()) return;
 
     const target=getElement("#targetUser").value;
@@ -1609,7 +1540,7 @@ async function initializeMarket() {
     renderCart();
     renderHistory();
     renderNotifications();
-    updateAdminPanel();
+    await updateAdminPanel();
     showPage("home");
     applyUserDesign();
     playBirthdayMusic();
