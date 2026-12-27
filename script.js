@@ -1045,7 +1045,7 @@ document.querySelectorAll(".nav-item").forEach(button=>{
 
 // ОБНОВЛЕНИЕ АДМИН-ПАНЕЛИ
 
-function updateAdminPanel() {
+async function updateAdminPanel() {
     const panel=getElement("#adminPanel");
     const denied=getElement("#adminDenied");
     const button=getElement("#adminNavButton");
@@ -1070,6 +1070,8 @@ function updateAdminPanel() {
     if(button) button.style.display="flex";
     if(accountButton) accountButton.style.display="none";
     if(logoutNavButton) logoutNavButton.style.display="none";
+
+    registeredUsersCache = await loadRegisteredUsers();
 
     renderAdminUsers();
     renderAdminProducts();
