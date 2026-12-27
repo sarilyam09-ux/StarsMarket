@@ -1043,14 +1043,6 @@ document.querySelectorAll(".nav-item").forEach(button=>{
 // АДМИН-ПАНЕЛЬ И УПРАВЛЕНИЕ МОНЕТАМИ
 // ==========================================
 
-
-// ТОЛЬКО ЗАРЕГИСТРИРОВАННЫЕ УЧАСТНИКИ
-
-function getRegisteredUsers() {
-    return users.filter(user=>user.role==="user");
-}
-
-
 // ОБНОВЛЕНИЕ АДМИН-ПАНЕЛИ
 
 function updateAdminPanel() {
