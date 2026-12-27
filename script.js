@@ -51,7 +51,26 @@ const users=adminAccounts.map(admin=>
 );
 
 
-let currentUser=null;
+let currentUser = null;
+
+async function restoreSession() {
+    const { data } = await supabaseClient.auth.getUser();
+
+    if (data.user) {
+        const { data: profile } = await supabaseClient
+            .from("profiles")
+            .select("*")
+            .eq("id", data.user.id)
+            .single();
+
+        if (profile) {
+            currentUser = {
+                ...profile,
+                role: profile.role
+            };
+        }
+    }
+}
 let selectedCategory="LITE";
 
 
