@@ -54,22 +54,37 @@ const users=adminAccounts.map(admin=>
 let currentUser = null;
 
 async function restoreSession() {
-    const { data } = await supabaseClient.auth.getUser();
+    const { data, error } = await supabaseClient.auth.getUser();
 
-    if (data.user) {
-        const { data: profile } = await supabaseClient
-            .from("profiles")
-            .select("*")
-            .eq("id", data.user.id)
-            .single();
-
-        if (profile) {
-            currentUser = {
-                ...profile,
-                role: profile.role
-            };
-        }
+    if (error || !data.user) {
+        currentUser = null;
+        return;
     }
+
+    const { data: profile, error: profileError } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("id", data.user.id)
+        .single();
+
+    if (profileError || !profile) {
+        console.error("Ошибка загрузки профиля:", profileError);
+        currentUser = null;
+        return;
+    }
+
+    currentUser = {
+        id: profile.id,
+        name: profile.username,
+        email: profile.email,
+        role: profile.role,
+        balance: profile.balance ?? 0,
+        birthday: profile.birthday ?? null,
+        history: [],
+        cart: [],
+        coinHistory: [],
+        notifications: []
+    };
 }
 let selectedCategory="LITE";
 
