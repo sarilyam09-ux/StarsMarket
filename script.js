@@ -1353,11 +1353,94 @@ function renderTargetUsers() {
 
 // УНИВЕРСАЛЬНОЕ ИЗМЕНЕНИЕ БАЛАНСА
 
-function changeUserCoins(targetId,amount,reason,operation) {
-    if(!isAdmin()) {
-        alert("Нет доступа!");
+async function changeUserCoins(targetId, amount, reason, operation) {
+    if (!isAdmin()) {
+        alert("Нет доступа.");
         return false;
     }
+
+    amount = Number(amount);
+    reason = String(reason || "").trim();
+
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+        alert("Укажи корректное количество монет.");
+        return false;
+    }
+
+    if (!reason) {
+        alert("Укажи причину операции.");
+        return false;
+    }
+
+    if (operation !== "give" && operation !== "take") {
+        alert("Неизвестная операция.");
+        return false;
+    }
+
+    const { data: target, error: findError } = await supabaseClient
+        .from("profiles")
+        .select("id, username, role, balance")
+        .eq("id", targetId)
+        .single();
+
+    if (findError || !target) {
+        alert("Пользователь не найден в Supabase.");
+        return false;
+    }
+
+    if (target.role === "admin") {
+        alert("Нельзя изменять баланс администратора.");
+        return false;
+    }
+
+    const oldBalance = Number(target.balance ?? 0);
+
+    if (!Number.isSafeInteger(oldBalance) || oldBalance < 0) {
+        alert("У пользователя некорректный баланс.");
+        return false;
+    }
+
+    if (operation === "take" && oldBalance < amount) {
+        alert("У пользователя недостаточно монет.");
+        return false;
+    }
+
+    const newBalance = operation === "give"
+        ? oldBalance + amount
+        : oldBalance - amount;
+
+    if (!Number.isSafeInteger(newBalance)) {
+        alert("Слишком большое значение баланса.");
+        return false;
+    }
+
+    const { error: updateError } = await supabaseClient
+        .from("profiles")
+        .update({ balance: newBalance })
+        .eq("id", targetId);
+
+    if (updateError) {
+        console.error("Ошибка обновления баланса:", updateError);
+        alert("Не удалось обновить баланс. Проверьте RLS-политики Supabase.");
+        return false;
+    }
+
+    const cachedUser = registeredUsersCache.find(user => user.id === targetId);
+
+    if (cachedUser) {
+        cachedUser.balance = newBalance;
+    }
+
+    await updateAdminPanel();
+
+    alert(
+        operation === "give"
+            ? `Начислено ${amount} монет. Новый баланс: ${newBalance}`
+            : `Списано ${amount} монет. Новый баланс: ${newBalance}`
+    );
+
+    return true;
+}
 
     const target=users.find(user=>user.id===targetId);
 
@@ -1436,7 +1519,7 @@ getElement("#giveCoinsButton")?.addEventListener("click",()=>{
     const amount=Number(getElement("#coinAmount").value);
     const reason=getElement("#coinReason").value.trim();
 
-    if(changeUserCoins(target,amount,reason,"give")) {
+    if(await changeUserCoins(target,amount,reason,"give")) {
         getElement("#coinAmount").value="";
         getElement("#coinReason").value="";
     }
@@ -1452,7 +1535,7 @@ getElement("#takeCoinsButton")?.addEventListener("click",()=>{
     const amount=Number(getElement("#coinAmount").value);
     const reason=getElement("#coinReason").value.trim();
 
-    if(changeUserCoins(target,amount,reason,"take")) {
+    if(await changeUserCoins(target,amount,reason,"take")) {
         getElement("#coinAmount").value="";
         getElement("#coinReason").value="";
     }
