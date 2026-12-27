@@ -257,54 +257,38 @@ getElement("#showLogin")?.addEventListener("click",event=>{
 
 // РЕГИСТРАЦИЯ
 
-function registerUser() {
-    const name=getElement("#registerUsername").value.trim();
-    const password=getElement("#registerPassword").value;
-    const error=getElement("#registerError");
+async function registerUser() {
+    const name = getElement("#registerUsername").value.trim();
+    const password = getElement("#registerPassword").value;
+    const error = getElement("#registerError");
 
-    if(!name||!password) {
-        error.textContent="Заполни все поля!";
+    if (!/^[a-zA-Z0-9_]{3,16}$/.test(name)) {
+        error.textContent = "Некорректный логин!";
         return;
     }
 
-    if(!/^[a-zA-Z0-9_]{3,16}$/.test(name)) {
-        error.textContent="Логин должен содержать 3-16 символов!";
+    if (password.length < 6) {
+        error.textContent = "Пароль минимум 6 символов!";
         return;
     }
 
-    if(password.length<6) {
-        error.textContent="Пароль должен содержать минимум 6 символов!";
+    const email = name.toLowerCase() + "@starsmarket.local";
+
+    const { data, error: authError } =
+        await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { username: name }
+            }
+        });
+
+    if (authError) {
+        error.textContent = authError.message;
         return;
     }
 
-    if(users.some(user=>user.name.toLowerCase()===name.toLowerCase())) {
-        error.textContent="Логин уже занят!";
-        return;
-    }
-
-    const newUser={
-        id:"user_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),
-        name:name,
-        password:password,
-        birthday:null,
-        registeredAt:new Date().toLocaleString("ru-RU"),
-        balance:0,
-        history:[],
-        cart:[],
-        coinHistory:[],
-        notifications:[],
-        role:"user"
-    };
-
-    users.push(newUser);
-    saveData();
-
-    getElement("#registerUsername").value="";
-    getElement("#registerPassword").value="";
-        getElement("#loginUsername").value=name;
-    getElement("#loginPassword").value=password;
-
-    login();
+    alert("Регистрация успешна!");
 }
 
 getElement("#registerButton")?.addEventListener("click",registerUser);
