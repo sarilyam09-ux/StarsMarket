@@ -116,6 +116,24 @@ async function loadRegisteredUsers() {
         return [];
     }
 
+    const userIds = (data || []).map(profile => profile.id);
+
+    let histories = [];
+
+    if (userIds.length > 0) {
+        const { data: historyData, error: historyError } = await supabaseClient
+            .from("purchase_history")
+            .select("*")
+            .in("user_id", userIds)
+            .order("created_at", { ascending: false });
+
+        if (historyError) {
+            console.error("Ошибка загрузки историй участников:", historyError);
+        } else {
+            histories = historyData || [];
+        }
+    }
+
     return (data || []).map(profile => ({
         id: profile.id,
         name: profile.username,
@@ -123,7 +141,13 @@ async function loadRegisteredUsers() {
         role: profile.role,
         balance: profile.balance ?? 0,
         birthday: profile.birthday ?? null,
-        history: [],
+        history: histories
+            .filter(purchase => purchase.user_id === profile.id)
+            .map(purchase => ({
+                date: purchase.created_at,
+                items: purchase.items,
+                total: purchase.total
+            })),
         cart: [],
         coinHistory: [],
         notifications: []
