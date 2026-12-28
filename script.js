@@ -73,20 +73,33 @@ async function restoreSession() {
         return;
     }
 
-    currentUser = { 
+    const { data: history, error: historyError } = await supabaseClient
+        .from("purchase_history")
+        .select("*")
+        .eq("user_id", data.user.id)
+        .order("created_at", { ascending: false });
+
+    if (historyError) {
+        console.error("Ошибка загрузки истории покупок:", historyError);
+    }
+
+    currentUser = {
         id: profile.id,
         name: profile.username,
         email: profile.email,
         role: profile.role,
         balance: profile.balance ?? 0,
         birthday: profile.birthday ?? null,
-        history: [],
+        history: (history || []).map(purchase => ({
+            date: purchase.created_at,
+            items: purchase.items,
+            total: purchase.total
+        })),
         cart: [],
         coinHistory: [],
         notifications: []
     };
 }
-
 // ==========================================
 // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ ИЗ SUPABASE
 // ==========================================
