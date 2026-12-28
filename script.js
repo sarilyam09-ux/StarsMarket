@@ -791,6 +791,7 @@ function showPaymentSuccess(total) {
 // ПОКУПКА
 
 
+
 getElement("#buyAllButton")?.addEventListener("click", async () => {
     if (!currentUser) return;
 
@@ -803,7 +804,6 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
     if (button) button.disabled = true;
 
     try {
-        // Отправляем на сервер только ID товаров и количество.
         const items = currentUser.cart.map(item => ({
             id: item.id,
             quantity: item.quantity
@@ -814,17 +814,19 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
             { p_items: items }
         );
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         if (!data || data.success !== true) {
             throw new Error("Сервер не подтвердил покупку");
         }
 
-        // Покупка подтверждена сервером.
         const purchasedItems = currentUser.cart.map(item => {
             const product = products.find(p => p.id === item.id);
+
+            if (!product) {
+                throw new Error("Товар не найден");
+            }
+
             const price = Math.round(
                 product.price * (100 - data.discount) / 100
             );
@@ -849,15 +851,13 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
 
         currentUser.cart = [];
 
-        // Сохраняем только локальные данные интерфейса.
         saveData();
-
         addNotification("Покупка успешно оформлена!");
 
         updateBalance();
         renderCart();
         renderHistory();
-        updateAdminPanel();
+        await updateAdminPanel();
 
         playPaymentSound();
         showPaymentSuccess(data.total);
@@ -869,6 +869,8 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
         if (button) button.disabled = false;
     }
 });
+
+
 // ИСТОРИЯ
 
 function renderHistory() {
