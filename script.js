@@ -412,7 +412,7 @@ async function login() {
     renderCart();
     renderHistory();
     renderNotifications();
-    updateAdminPanel();
+    await updateAdminPanel();
     showPage("home");
     applyUserDesign();
     playBirthdayMusic();
@@ -1346,8 +1346,8 @@ function renderTargetUsers() {
         select.appendChild(option);
     });
 
-    if(users.some(user=>user.id===previous))
-        select.value=previous;
+    if(allTargets.some(user=>user.id===previous)) {
+    select.value=previous;
 }
 
 
