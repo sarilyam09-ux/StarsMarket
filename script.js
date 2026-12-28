@@ -788,17 +788,51 @@ async function saveBirthday() {
 getElement("#saveBirthdayButton")?.addEventListener("click", saveBirthday);
 // МУЗЫКА
 function playBirthdayMusic() {
-    // Старый код без изменений
+    if (!currentUser) return;
+
+    const lobbyMusic = getElement("#iljasLobbyMusic");
+    const birthdayMusic = getElement("#birthdaySound");
+
+    const isIljas =
+        currentUser.name.trim().toLowerCase() === "iljas";
+
+    const isBirthday =
+        getBirthdayDiscount(currentUser) > 0;
+
+    // Останавливаем обе дорожки перед выбором нужной.
+    [lobbyMusic, birthdayMusic].forEach(music => {
+        if (music) {
+            music.pause();
+            music.currentTime = 0;
+        }
+    });
+
+    let musicToPlay = null;
+
+    if (isIljas && !isBirthday) {
+        musicToPlay = lobbyMusic;
+    } else if (isBirthday) {
+        musicToPlay = birthdayMusic;
+    }
+
+    if (musicToPlay) {
+        musicToPlay.play().catch(error => {
+            console.warn("Автовоспроизведение музыки заблокировано:", error);
+        });
+    }
 }
 
 function stopBirthdayMusic() {
-    const music=getElement("#birthdaySound");
-    if(!music) return;
+    const lobbyMusic = getElement("#iljasLobbyMusic");
+    const birthdayMusic = getElement("#birthdaySound");
 
-    music.pause();
-    music.currentTime=0;
+    [lobbyMusic, birthdayMusic].forEach(music => {
+        if (music) {
+            music.pause();
+            music.currentTime = 0;
+        }
+    });
 }
-
 
 // ЗВУК УСПЕШНОЙ ОПЛАТЫ
 function playPaymentSound() {
