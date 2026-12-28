@@ -1353,6 +1353,7 @@ function renderTargetUsers() {
 
 // УНИВЕРСАЛЬНОЕ ИЗМЕНЕНИЕ БАЛАНСА
 
+
 async function changeUserCoins(targetId, amount, reason, operation) {
     if (!isAdmin()) {
         alert("Нет доступа.");
@@ -1377,55 +1378,34 @@ async function changeUserCoins(targetId, amount, reason, operation) {
         return false;
     }
 
-    const { data: target, error: findError } = await supabaseClient
-        .from("profiles")
-        .select("id, username, role, balance")
-        .eq("id", targetId)
-        .single();
+    const { data, error } = await supabaseClient.rpc(
+        "admin_change_user_coins",
+        {
+            p_target_user_id: targetId,
+            p_amount: amount,
+            p_reason: reason,
+            p_operation: operation === "give" ? "add" : "subtract"
+        }
+    );
 
-    if (findError || !target) {
-        alert("Пользователь не найден в Supabase.");
+    if (error) {
+        console.error("Ошибка изменения баланса:", error);
+        alert("Не удалось изменить баланс: " + error.message);
         return false;
     }
 
-    if (target.role === "admin") {
-        alert("Нельзя изменять баланс администратора.");
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result) {
+        alert("Supabase не вернул результат операции.");
         return false;
     }
 
-    const oldBalance = Number(target.balance ?? 0);
+    const newBalance = Number(result.balance_after);
 
-    if (!Number.isSafeInteger(oldBalance) || oldBalance < 0) {
-        alert("У пользователя некорректный баланс.");
-        return false;
-    }
-
-    if (operation === "take" && oldBalance < amount) {
-        alert("У пользователя недостаточно монет.");
-        return false;
-    }
-
-    const newBalance = operation === "give"
-        ? oldBalance + amount
-        : oldBalance - amount;
-
-    if (!Number.isSafeInteger(newBalance)) {
-        alert("Слишком большое значение баланса.");
-        return false;
-    }
-
-    const { error: updateError } = await supabaseClient
-        .from("profiles")
-        .update({ balance: newBalance })
-        .eq("id", targetId);
-
-    if (updateError) {
-        console.error("Ошибка обновления баланса:", updateError);
-        alert("Не удалось обновить баланс. Проверьте RLS-политики Supabase.");
-        return false;
-    }
-
-    const cachedUser = registeredUsersCache.find(user => user.id === targetId);
+    const cachedUser = registeredUsersCache.find(
+        user => user.id === targetId
+    );
 
     if (cachedUser) {
         cachedUser.balance = newBalance;
@@ -1441,6 +1421,7 @@ async function changeUserCoins(targetId, amount, reason, operation) {
 
     return true;
 }
+
 // НАЧИСЛЕНИЕ
 
 getElement("#giveCoinsButton")?.addEventListener("click", async ()=>{
