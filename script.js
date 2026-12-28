@@ -870,8 +870,6 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
     }
 });
 
-    }
-
     // У администраторов бесконечный баланс
     if(!isAdmin()&&currentUser.balance<total) {
         alert("Недостаточно монет!");
