@@ -879,14 +879,35 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
 
         currentUser.balance = data.balance_after;
 
-        currentUser.history = currentUser.history || [];
-        currentUser.history.push({
-            date: new Date().toISOString(),
-            items: purchasedItems,
-            total: data.total
-        });
+// Сохраняем покупку в Supabase
+const { data: savedPurchase, error: historyError } = await supabaseClient
+    .from("purchase_history")
+    .insert({
+        user_id: currentUser.id,
+        items: purchasedItems,
+        total: data.total
+    })
+    .select()
+    .single();
 
-        currentUser.cart = [];
+if (historyError) {
+    console.error("Ошибка сохранения истории покупки:", historyError);
+    alert(
+        "Баланс списан, но история не сохранилась. Сообщи администратору!"
+    );
+    return;
+}
+
+// Обновляем историю в памяти
+currentUser.history = currentUser.history || [];
+
+currentUser.history.unshift({
+    date: savedPurchase.created_at,
+    items: savedPurchase.items,
+    total: savedPurchase.total
+});
+
+currentUser.cart = [];
 
         saveData();
         addNotification("Покупка успешно оформлена!");
