@@ -1117,7 +1117,7 @@ function getRegisteredUsers() {
 
 // ИСТОРИЯ УЧАСТНИКА
 
-function showUserDetails(userId) {
+async function showUserDetails(userId) {
     if(!isAdmin()) return;
 
     const user=getRegisteredUsers().find(user=>user.id===userId);
@@ -1218,19 +1218,7 @@ function showUserDetails(userId) {
 
     const coins=document.createElement("div");
 
-    if(!user.coinHistory.length) {
-        coins.textContent="Операций пока нет.";
-    } else {
-        user.coinHistory.forEach(entry=>{
-            const row=document.createElement("p");
-            row.textContent=
-                entry.amount+" монет | "+
-                entry.reason+" | "+
-                entry.date+" | "+
-                entry.admin;
-            coins.appendChild(row);
-        });
-    }
+   coins.textContent = "Загрузка истории операций...";
 
     panel.append(
         birthdayRow,
@@ -1242,6 +1230,43 @@ function showUserDetails(userId) {
     );
 
     card.appendChild(panel);
+        // Загружаем историю операций из Supabase
+    const { data: transactions, error } = await supabaseClient
+        .from("coin_transactions")
+        .select("operation, amount, balance_before, balance_after, reason, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+
+    coins.innerHTML = "";
+
+    if (error) {
+        console.error("Ошибка загрузки истории монет:", error);
+        coins.textContent = "Не удалось загрузить историю операций.";
+        return;
+    }
+
+    if (!transactions || transactions.length === 0) {
+        coins.textContent = "Операций пока нет.";
+        return;
+    }
+
+    transactions.forEach(entry => {
+        const row = document.createElement("p");
+
+        const operationName =
+            entry.operation === "add" ? "Начисление" : "Списание";
+
+        const date = new Date(entry.created_at).toLocaleString("ru-RU");
+
+        row.textContent =
+            operationName + ": " + entry.amount + " монет" +
+            " | Было: " + entry.balance_before +
+            " | Стало: " + entry.balance_after +
+            " | Причина: " + (entry.reason || "не указана") +
+            " | Дата: " + date;
+
+        coins.appendChild(row);
+    });
 }
 
 
