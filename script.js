@@ -1574,24 +1574,24 @@ initializeMarket();
 // УПРАВЛЕНИЕ ПАРОЛЯМИ УЧАСТНИКОВ
 // =====================================
 
-function changeUserPassword(userId) {
+
+async function changeUserPassword(userId) {
     if (!isAdmin()) {
         alert("Нет доступа!");
         return;
     }
 
-    const user = users.find(u =>
-        u.id === userId && u.role === "user"
+    const user = getRegisteredUsers().find(
+        u => u.id === userId
     );
 
     if (!user) {
-        alert("Участник не найден!");
+        alert("Участник не найден в Supabase!");
         return;
     }
 
     const newPassword = prompt(
-        "Задайте новый пароль для участника " + user.name +
-        ". Для безопасности текущий пароль участника не отображается."
+        "Введите новый пароль для участника " + user.name
     );
 
     if (newPassword === null) return;
@@ -1601,18 +1601,30 @@ function changeUserPassword(userId) {
         return;
     }
 
-    user.password = newPassword;
-
-    saveData();
-
-    addNotificationForUser(
-        user,
-        "Администратор изменил пароль вашего аккаунта.",
-        "info"
+    const { data, error } = await supabaseClient.functions.invoke(
+        "admin-change-password",
+        {
+            body: {
+                targetUserId: userId,
+                newPassword: newPassword
+            }
+        }
     );
 
-    alert("Пароль успешно изменён!");
+    if (error) {
+        console.error("Ошибка смены пароля:", error);
+        alert("Не удалось изменить пароль: " + error.message);
+        return;
+    }
+
+    if (!data || !data.success) {
+        alert(data?.error || "Не удалось изменить пароль!");
+        return;
+    }
+
+    alert("Пароль участника успешно изменён!");
 }
+
 
 
 // КНОПКА ИЗМЕНЕНИЯ ПАРОЛЯ
