@@ -381,7 +381,9 @@ async function login() {
     const password = getElement("#loginPassword").value;
     const error = getElement("#loginError");
 
-    const email = username.toLowerCase() + "@starsmarket.local";
+    const email = username.trim().toLowerCase().includes("@")
+    ? username.trim().toLowerCase()
+    : username.trim().toLowerCase() + "@starsmarket.local";
 
     const { error: authError } =
         await supabaseClient.auth.signInWithPassword({
