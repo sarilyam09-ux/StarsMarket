@@ -702,19 +702,21 @@ function updateBalance() {
     const saveBirthdayButton = getElement("#saveBirthdayButton");
     const birthdayMessage = getElement("#birthdayMessage");
 
+    const hasBirthday = Boolean(currentUser.birthday);
+
     if (birthdayInput) {
         birthdayInput.value = currentUser.birthday || "";
-        birthdayInput.disabled = true;
+        birthdayInput.disabled = hasBirthday;
     }
 
     if (saveBirthdayButton) {
-        saveBirthdayButton.hidden = true;
+        saveBirthdayButton.hidden = hasBirthday;
     }
 
     if (birthdayMessage) {
-        birthdayMessage.textContent = currentUser.birthday
-            ? "Дата рождения сохранена. Для изменения обратись к администратору."
-            : "Дату рождения может добавить только администратор.";
+        birthdayMessage.textContent = hasBirthday
+            ? "Дата рождения сохранена. Изменить её может только администратор."
+            : "Укажи дату рождения. После сохранения изменить её сможет только администратор.";
     }
 }
 
