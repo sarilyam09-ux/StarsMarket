@@ -691,69 +691,32 @@ function renderCart() {
 
 // ОБНОВЛЕНИЕ БАЛАНСА
 function updateBalance() {
-    if(!currentUser) return;
+    if (!currentUser) return;
 
-    setText("#headerBalance",getBalanceText(currentUser));
-    setText("#accountBalance",getBalanceText(currentUser));
-    setText("#accountName",currentUser.name);
-    setText("#accountRole",isAdmin()?"Администратор":"Пользователь");
-
-   const birthdayInput=getElement("#birthdayInput");
-const saveBirthdayButton=getElement("#saveBirthdayButton");
-const birthdayMessage=getElement("#birthdayMessage");
-
-if(birthdayInput) {
-    birthdayInput.value=currentUser.birthday||"";
-    birthdayInput.disabled=Boolean(currentUser.birthday);
-}
-
-if(saveBirthdayButton) {
-    saveBirthdayButton.disabled=Boolean(currentUser.birthday);
-    saveBirthdayButton.textContent=currentUser.birthday
-        ?"Дата сохранена"
-        :"Сохранить";
-}
-
-if(birthdayMessage) {
-    birthdayMessage.textContent=currentUser.birthday
-        ?"Дата рождения сохранена. Для изменения обратись к администратору."
-        :"";
-}
-}
-
-async function saveBirthday() {
-    if (!currentUser) {
-        alert("Сначала войдите в аккаунт.");
-        return;
-    }
+    setText("#headerBalance", getBalanceText(currentUser));
+    setText("#accountBalance", getBalanceText(currentUser));
+    setText("#accountName", currentUser.name);
+    setText("#accountRole", isAdmin() ? "Администратор" : "Пользователь");
 
     const birthdayInput = getElement("#birthdayInput");
-    if (!birthdayInput || !birthdayInput.value) {
-        alert("Выберите дату рождения.");
-        return;
+    const saveBirthdayButton = getElement("#saveBirthdayButton");
+    const birthdayMessage = getElement("#birthdayMessage");
+
+    if (birthdayInput) {
+        birthdayInput.value = currentUser.birthday || "";
+        birthdayInput.disabled = true;
     }
 
-    const birthday = birthdayInput.value;
-
-    const { data, error } = await supabaseClient
-        .from("profiles")
-        .update({ birthday: birthday })
-        .eq("id", currentUser.id)
-        .select()
-        .single();
-
-    if (error) {
-        console.error("Ошибка сохранения даты рождения:", error);
-        alert("Не удалось сохранить дату рождения: " + error.message);
-        return;
+    if (saveBirthdayButton) {
+        saveBirthdayButton.hidden = true;
     }
 
-    currentUser.birthday = data.birthday;
-
-    alert("Дата рождения успешно сохранена!");
+    if (birthdayMessage) {
+        birthdayMessage.textContent = currentUser.birthday
+            ? "Дата рождения сохранена. Для изменения обратись к администратору."
+            : "Дату рождения может добавить только администратор.";
+    }
 }
-
-getElement("#saveBirthdayButton")?.addEventListener("click",saveBirthday);
 
 function playBirthdayMusic() {
     if(!currentUser||getBirthdayDiscount(currentUser)<=0) return;
