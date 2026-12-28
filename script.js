@@ -721,39 +721,36 @@ if(birthdayMessage) {
 }
 }
 
-function saveBirthday() {
-    if(!currentUser||isAdmin()) return;
-
-    const input=getElement("#birthdayInput");
-    const message=getElement("#birthdayMessage");
-    if(!input||!message) return;
-
-    // Если дата уже сохранена, участник не может её изменить
-    if(currentUser.birthday) {
-        message.textContent="Дата рождения уже сохранена. Изменить её может только администратор.";
-        updateBalance();
+async function saveBirthday() {
+    if (!currentUser) {
+        alert("Сначала войдите в аккаунт.");
         return;
     }
 
-    const birthday=input.value;
-
-    if(birthday==="") {
-        message.textContent="Сначала выбери дату рождения.";
+    const birthdayInput = getElement("#birthdayInput");
+    if (!birthdayInput || !birthdayInput.value) {
+        alert("Выберите дату рождения.");
         return;
     }
 
-    if(!isValidBirthday(birthday)) {
-        message.textContent="Можно указать только настоящую дату, возраст до 16 лет.";
+    const birthday = birthdayInput.value;
+
+    const { data, error } = await supabaseClient
+        .from("profiles")
+        .update({ birthday: birthday })
+        .eq("id", currentUser.id)
+        .select()
+        .single();
+
+    if (error) {
+        console.error("Ошибка сохранения даты рождения:", error);
+        alert("Не удалось сохранить дату рождения: " + error.message);
         return;
     }
 
-    currentUser.birthday=birthday;
+    currentUser.birthday = data.birthday;
 
-    saveData();
-    updateBalance();
-    renderProducts();
-    renderCart();
-    playBirthdayMusic();
+    alert("Дата рождения успешно сохранена!");
 }
 
 getElement("#saveBirthdayButton")?.addEventListener("click",saveBirthday);
