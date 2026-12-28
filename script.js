@@ -357,10 +357,14 @@ getElement("#showLogin")?.addEventListener("click",event=>{
 
 // РЕГИСТРАЦИЯ
 
+
+// РЕГИСТРАЦИЯ С АВТОМАТИЧЕСКИМ ВХОДОМ
+
 async function registerUser() {
     const name = getElement("#registerUsername").value.trim();
     const password = getElement("#registerPassword").value;
     const error = getElement("#registerError");
+    const button = getElement("#registerButton");
 
     if (!/^[a-zA-Z0-9_]{3,16}$/.test(name)) {
         error.textContent = "Некорректный логин!";
@@ -374,24 +378,78 @@ async function registerUser() {
 
     const email = name.toLowerCase() + "@starsmarket.local";
 
-    const { data, error: authError } =
-        await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: {
-                data: { username: name }
-            }
-        });
+    if (button) button.disabled = true;
+    error.textContent = "";
 
-    if (authError) {
-        error.textContent = authError.message;
-        return;
+    try {
+        const { data, error: authError } =
+            await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { username: name }
+                }
+            });
+
+        if (authError) throw authError;
+
+        // Проверяем, создал ли Supabase сессию
+        if (!data.session) {
+            error.textContent =
+                "Аккаунт создан, но автоматический вход недоступен. " +
+                "Проверь настройки подтверждения регистрации в Supabase.";
+            return;
+        }
+
+        // Загружаем профиль нового пользователя
+        await restoreSession();
+
+        if (!currentUser) {
+            error.textContent =
+                "Аккаунт создан, но профиль пока не загрузился. " +
+                "Попробуй войти через форму входа.";
+            return;
+        }
+
+        // Открываем личный кабинет
+        getElement("#registerPassword").value = "";
+        getElement("#loginPassword").value = "";
+
+        if (getElement("#loginScreen")) {
+            getElement("#loginScreen").style.display = "none";
+        }
+
+        if (getElement("#app")) {
+            getElement("#app").hidden = false;
+        }
+
+        registerForm.hidden = true;
+        loginForm.hidden = false;
+
+        updateBalance();
+        renderProducts();
+        renderCart();
+        renderHistory();
+        renderNotifications();
+
+        await updateAdminPanel();
+
+        showPage("home");
+        applyUserDesign();
+        playBirthdayMusic();
+
+        alert("Регистрация успешна! Добро пожаловать в StarsMarket!");
+
+    } catch (err) {
+        console.error("Ошибка регистрации:", err);
+        error.textContent = err.message || "Ошибка регистрации!";
+    } finally {
+        if (button) button.disabled = false;
     }
-
-    alert("Регистрация успешна!");
 }
 
-getElement("#registerButton")?.addEventListener("click",registerUser);
+getElement("#registerButton")?.addEventListener("click", registerUser);
+
 // ВХОД
 
 async function login() {
