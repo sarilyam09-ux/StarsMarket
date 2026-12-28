@@ -932,36 +932,50 @@ currentUser.cart = [];
 // ИСТОРИЯ
 
 function renderHistory() {
-    if(!currentUser) return;
+    if (!currentUser) return;
 
-    const container=getElement("#purchaseHistory");
-    if(!container) return;
-
-    container.innerHTML="";
-        if(!currentUser.history.length) {
-        container.textContent="Покупок пока нет.";
+    const container = getElement("#purchaseHistory");
+    if (!container) {
+        console.error("Не найден элемент #purchaseHistory");
         return;
     }
 
-    [...currentUser.history].reverse().forEach(purchase=>{
-        const item=document.createElement("div");
+    container.innerHTML = "";
 
-        const date=document.createElement("p");
-        date.textContent="Дата: "+purchase.date;
+    const history = Array.isArray(currentUser.history)
+        ? currentUser.history
+        : [];
 
-        const names=document.createElement("p");
-        names.textContent=purchase.items.map(p=>
-            p.name+" × "+p.quantity
+    if (history.length === 0) {
+        container.textContent = "Покупок пока нет.";
+        return;
+    }
+
+    // Supabase уже возвращает новые покупки первыми
+    history.forEach(purchase => {
+        const item = document.createElement("div");
+        item.className = "purchase-history-item";
+
+        const date = document.createElement("p");
+        date.textContent = "Дата: " +
+            new Date(purchase.date).toLocaleString("ru-RU");
+
+        const names = document.createElement("p");
+
+        names.textContent = (purchase.items || []).map(p =>
+            p.name + " × " + p.quantity
         ).join(", ");
 
-        const total=document.createElement("p");
-        total.textContent="Сумма: "+purchase.total+" монет";
+        const total = document.createElement("p");
+        total.textContent =
+            "Сумма: " +
+            Number(purchase.total).toLocaleString("ru-RU") +
+            " монет";
 
-        item.append(date,names,total);
+        item.append(date, names, total);
         container.appendChild(item);
     });
-};
-
+}
 
 // УВЕДОМЛЕНИЯ
 
@@ -1358,34 +1372,50 @@ function renderAdminCarts() {
 // ПОКУПКИ
 
 function renderAdminPurchases() {
-    if(!isAdmin()) return;
+    if (!isAdmin()) return;
 
-    const container=getElement("#adminPurchases");
-    if(!container) return;
+    const container = getElement("#adminPurchases");
+    if (!container) return;
 
-    container.innerHTML="";
+    container.innerHTML = "";
 
-    const purchases=[];
+    const purchases = [];
 
-    getRegisteredUsers().forEach(user=>{
-        user.history.forEach(purchase=>
-            purchases.push({...purchase,userName:user.name})
-        );
+    getRegisteredUsers().forEach(user => {
+        (user.history || []).forEach(purchase => {
+            purchases.push({
+                ...purchase,
+                userName: user.name
+            });
+        });
     });
 
-    purchases.reverse();
+    purchases.sort((a, b) =>
+        new Date(b.date) - new Date(a.date)
+    );
 
-    purchases.forEach(purchase=>{
-        const item=document.createElement("div");
-        item.textContent="Покупатель: "+purchase.userName+
-            " | "+purchase.date+
-            " | Сумма: "+purchase.total+" монет";
+    if (!purchases.length) {
+        container.textContent = "Покупок пока нет.";
+        return;
+    }
+
+    purchases.forEach(purchase => {
+        const item = document.createElement("div");
+
+        item.className = "admin-purchase-item";
+
+        item.textContent =
+            "Покупатель: " + purchase.userName +
+            " | " +
+            new Date(purchase.date).toLocaleString("ru-RU") +
+            " | " +
+            (purchase.items || []).map(p =>
+                p.name + " × " + p.quantity
+            ).join(", ") +
+            " | Сумма: " + purchase.total + " монет";
 
         container.appendChild(item);
     });
-
-    if(!purchases.length)
-        container.textContent="Покупок пока нет.";
 }
 
 
