@@ -690,6 +690,8 @@ function renderCart() {
 // ==========================================
 
 // ОБНОВЛЕНИЕ БАЛАНСА
+// ОБНОВЛЕНИЕ БАЛАНСА И ДАТЫ РОЖДЕНИЯ
+
 function updateBalance() {
     if (!currentUser) return;
 
@@ -711,6 +713,7 @@ function updateBalance() {
 
     if (saveBirthdayButton) {
         saveBirthdayButton.hidden = hasBirthday;
+        saveBirthdayButton.disabled = hasBirthday;
     }
 
     if (birthdayMessage) {
@@ -720,29 +723,69 @@ function updateBalance() {
     }
 }
 
-function playBirthdayMusic() {
-    if(!currentUser||getBirthdayDiscount(currentUser)<=0) return;
 
-    const music=getElement("#birthdaySound");
-    if(!music) return;
+// СОХРАНЕНИЕ ДАТЫ РОЖДЕНИЯ УЧАСТНИКОМ
 
-    music.currentTime=0;
-    music.play().catch(error=>{
-        console.warn("Браузер не разрешил автоматическое воспроизведение музыки:",error);
-    });
-}
-// ОБНОВЛЕНИЕ БАЛАНСА
-function updateBalance() {
-    // Твой новый код updateBalance()
-}
-
-// СОХРАНЕНИЕ ДАТЫ РОЖДЕНИЯ
 async function saveBirthday() {
-    // Весь код новой функции saveBirthday()
+    if (!currentUser) {
+        alert("Сначала войдите в аккаунт.");
+        return;
+    }
+
+    if (currentUser.birthday) {
+        alert("Дата рождения уже сохранена. Изменить её может только администратор.");
+        return;
+    }
+
+    const birthdayInput = getElement("#birthdayInput");
+    const button = getElement("#saveBirthdayButton");
+
+    if (!birthdayInput || !birthdayInput.value) {
+        alert("Сначала выберите дату рождения.");
+        return;
+    }
+
+    const birthday = birthdayInput.value;
+
+    if (!isValidBirthday(birthday)) {
+        alert("Неверная дата. Разрешённый возраст — от 0 до 16 лет. Будущая дата запрещена.");
+        return;
+    }
+
+    if (button) button.disabled = true;
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "set_my_birthday",
+            {
+                p_birthday: birthday
+            }
+        );
+
+        if (error) throw error;
+
+        if (data !== true) {
+            throw new Error("Сервер не подтвердил сохранение даты.");
+        }
+
+        currentUser.birthday = birthday;
+
+        updateBalance();
+        renderProducts();
+        renderCart();
+
+        alert("Дата рождения успешно сохранена!");
+
+    } catch (error) {
+        console.error("Ошибка сохранения даты рождения:", error);
+
+        alert("Не удалось сохранить дату рождения: " + error.message);
+
+        if (button) button.disabled = false;
+    }
 }
 
 getElement("#saveBirthdayButton")?.addEventListener("click", saveBirthday);
-
 // МУЗЫКА
 function playBirthdayMusic() {
     // Старый код без изменений
