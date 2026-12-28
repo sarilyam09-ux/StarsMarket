@@ -869,54 +869,6 @@ getElement("#buyAllButton")?.addEventListener("click", async () => {
         if (button) button.disabled = false;
     }
 });
-
-    // У администраторов бесконечный баланс
-    if(!isAdmin()&&currentUser.balance<total) {
-        alert("Недостаточно монет!");
-        return;
-    }
-
-    // У обычных участников списываем монеты
-    if(!isAdmin()) {
-        currentUser.balance-=total;
-
-        currentUser.coinHistory.push({
-            amount:-total,
-            reason:"Покупка товаров",
-            date:new Date().toLocaleString("ru-RU"),
-            admin:"Система"
-        });
-    }
-
-    currentUser.history.push({
-        id:"purchase_"+Date.now(),
-        userId:currentUser.id,
-        userName:currentUser.name,
-        date:new Date().toLocaleString("ru-RU"),
-        items:purchasedItems,
-        total:total
-    });
-
-    currentUser.cart=[];
-
-    saveData();
-
-    addNotification(
-        isAdmin()
-            ?"Покупка совершена. Монеты не списывались."
-            :"Покупка совершена! Списано "+total+" монет.",
-        "success"
-    );
-
-    updateBalance();
-    renderCart();
-    renderHistory();
-    updateAdminPanel();
-    playPaymentSound();
-    showPaymentSuccess(total);
-});
-
-
 // ИСТОРИЯ
 
 function renderHistory() {
