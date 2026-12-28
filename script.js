@@ -1206,39 +1206,62 @@ async function showUserDetails(userId) {
     editButton.className="admin-birthday-edit";
     editButton.textContent="Изменить дату";
 
-    editButton.addEventListener("click",()=>{
-        if(!isAdmin()) return;
+   editButton.addEventListener("click", async () => {
+    if (!isAdmin()) return;
 
-        const newBirthday=prompt(
-            "Введите новую дату рождения (ГГГГ-ММ-ДД):",
-            user.birthday||""
+    const newBirthday = prompt(
+        "Введите новую дату рождения (ГГГГ-ММ-ДД):",
+        user.birthday || ""
+    );
+
+    if (newBirthday === null) return;
+
+    const value = newBirthday.trim();
+
+    if (!isValidBirthday(value)) {
+        alert("Неверная дата. Разрешённый возраст — от 0 до 16 лет. Будущая дата запрещена.");
+        return;
+    }
+
+    editButton.disabled = true;
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "admin_set_user_birthday",
+            {
+                p_user_id: user.id,
+                p_birthday: value
+            }
         );
 
-        if(newBirthday===null) return;
+        if (error) throw error;
 
-        const value=newBirthday.trim();
-
-        if(!isValidBirthday(value)) {
-            alert("Неверная дата. Допустимый возраст — от 0 до 16 лет, будущая дата запрещена.");
-            return;
+        if (data !== true) {
+            throw new Error("Supabase не подтвердил сохранение даты.");
         }
 
-        user.birthday=value;
+        // Обновляем данные в админ-панели
+        user.birthday = value;
 
-        saveData();
-        birthdayText.textContent="Дата рождения: "+user.birthday;
+        birthdayText.textContent = "Дата рождения: " + value;
 
-        // Если администратор редактирует свой аккаунт
-        if(currentUser&&currentUser.id===user.id) {
+        if (currentUser && currentUser.id === user.id) {
+            currentUser.birthday = value;
             updateBalance();
         }
 
         renderProducts();
         renderCart();
 
-        alert("Дата рождения участника обновлена!");
-    });
+        alert("Дата рождения успешно сохранена в Supabase!");
 
+    } catch (error) {
+        console.error("Ошибка изменения даты рождения:", error);
+        alert("Не удалось сохранить дату: " + error.message);
+    } finally {
+        editButton.disabled = false;
+    }
+});
     birthdayRow.append(birthdayText,editButton);
 
     const info=document.createElement("p");
