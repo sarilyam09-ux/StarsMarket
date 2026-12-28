@@ -665,7 +665,6 @@ function renderCart() {
 
     totalElement.textContent = total.toLocaleString("ru-RU");
 }
-}
 
 // ==========================================
 // STARSMARKET — ЧАСТЬ 3 ИЗ 4
