@@ -88,6 +88,13 @@ async function restoreSession() {
         name: profile.username,
         email: profile.email,
         role: profile.role,
+        console.log("========== STARSMARKET ADMIN CHECK ==========");
+console.log("Имя:", currentUser.name);
+console.log("ID:", currentUser.id);
+console.log("Роль из Supabase:", profile.role);
+console.log("Роль пользователя:", currentUser.role);
+console.log("Администратор:", isAdmin());
+console.log("=============================================");
         balance: profile.balance ?? 0,
         birthday: profile.birthday ?? null,
         history: (history || []).map(purchase => ({
