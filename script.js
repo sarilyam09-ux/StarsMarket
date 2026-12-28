@@ -593,65 +593,77 @@ function removeFromCart(productId) {
 }
 
 function renderCart() {
-    if(!currentUser) return;
-        const container=getElement("#cartItems");
-    const totalElement=getElement("#cartTotal");
+    if (!currentUser) return;
 
-    if(!container||!totalElement) return;
+    const container = getElement("#cartItems");
+    const totalElement = getElement("#cartTotal");
+    const cartCount = getElement("#cartCount");
 
-    container.innerHTML="";
-    let total=0;
+    // Счётчик обновляем независимо от содержимого корзины
+    if (cartCount) {
+        const count = (currentUser.cart || []).reduce(
+            (sum, item) => sum + item.quantity,
+            0
+        );
 
-    currentUser.cart.forEach(item=>{
-        const product=products.find(p=>p.id===item.id);
-        if(!product) return;
-                const discountedUnitPrice=getEffectivePrice(product.price,currentUser);
-        const itemTotal=discountedUnitPrice*item.quantity;
-        total+=itemTotal;
+        cartCount.textContent = count > 99 ? "99+" : count;
+        cartCount.style.display = count > 0 ? "inline-flex" : "none";
+    }
 
-        const row=document.createElement("div");
-        row.className="cart-item";
+    if (!container || !totalElement) return;
 
-        const name=document.createElement("span");
-        name.textContent=product.name+" × "+item.quantity;
+    container.innerHTML = "";
+    let total = 0;
 
-        const price=document.createElement("span");
-        if(getBirthdayDiscount(currentUser)>0) {
-            const oldPrice=document.createElement("s");
-            oldPrice.className="birthday-old-price";
-            oldPrice.textContent=(product.price*item.quantity).toLocaleString("ru-RU")+" 🪙";
+    (currentUser.cart || []).forEach(item => {
+        const product = products.find(p => p.id === item.id);
+        if (!product) return;
 
-            const newPrice=document.createElement("strong");
-            newPrice.className="birthday-new-price birthday-cart-price";
-            newPrice.textContent=itemTotal.toLocaleString("ru-RU")+" 🪙";
-            price.append(oldPrice,newPrice);
+        const discountedUnitPrice = getEffectivePrice(
+            product.price,
+            currentUser
+        );
+
+        const itemTotal = discountedUnitPrice * item.quantity;
+        total += itemTotal;
+
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const name = document.createElement("span");
+        name.textContent = product.name + " × " + item.quantity;
+
+        const price = document.createElement("span");
+
+        if (getBirthdayDiscount(currentUser) > 0) {
+            const oldPrice = document.createElement("s");
+            oldPrice.className = "birthday-old-price";
+            oldPrice.textContent =
+                (product.price * item.quantity).toLocaleString("ru-RU") + " 🪙";
+
+            const newPrice = document.createElement("strong");
+            newPrice.className = "birthday-new-price birthday-cart-price";
+            newPrice.textContent =
+                itemTotal.toLocaleString("ru-RU") + " 🪙";
+
+            price.append(oldPrice, newPrice);
         } else {
-            price.textContent=itemTotal.toLocaleString("ru-RU")+" 🪙";
-            // ОБНОВЛЕНИЕ СЧЁТЧИКА КОРЗИНЫ
+            price.textContent = itemTotal.toLocaleString("ru-RU") + " 🪙";
         }
 
-        const remove=document.createElement("button");
-        remove.textContent="Удалить";
-        remove.addEventListener("click",()=>removeFromCart(item.id));
+        const remove = document.createElement("button");
+        remove.textContent = "Удалить";
+        remove.addEventListener("click", () => removeFromCart(item.id));
 
-        row.append(name,price,remove);
+        row.append(name, price, remove);
         container.appendChild(row);
     });
 
-    if(!currentUser.cart.length)
-        container.textContent="Корзина пока пустая.";
+    if (!currentUser.cart.length) {
+        container.textContent = "Корзина пока пустая.";
+    }
 
-    totalElement.textContent=total.toLocaleString("ru-RU");
-    const cartCount = getElement("#cartCount");
-
-if (cartCount) {
-    const count = currentUser.cart.reduce(
-        (sum, item) => sum + item.quantity,
-        0
-    );
-
-    cartCount.textContent = count > 99 ? "99+" : count;
-    cartCount.style.display = count > 0 ? "inline-flex" : "none";
+    totalElement.textContent = total.toLocaleString("ru-RU");
 }
 }
 
