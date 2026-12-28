@@ -83,21 +83,33 @@ async function restoreSession() {
         console.error("Ошибка загрузки истории покупок:", historyError);
     }
 
-    currentUser = {
-        id: profile.id,
-        name: profile.username,
-        email: profile.email,
-        role: profile.role,
-        birthday: profile.birthday ?? null,
-        history: (history || []).map(purchase => ({
-            date: purchase.created_at,
-            items: purchase.items,
-            total: purchase.total
-        })),
-        cart: [],
-        coinHistory: [],
-        notifications: []
-    };
+   
+currentUser = {
+    id: profile.id,
+    name: profile.username,
+    email: profile.email,
+    role: profile.role,
+    balance: profile.balance ?? 0,
+    birthday: profile.birthday ?? null,
+    history: (history || []).map(purchase => ({
+        date: purchase.created_at,
+        items: purchase.items,
+        total: purchase.total
+    })),
+    cart: [],
+    coinHistory: [],
+    notifications: []
+};
+
+// ПРОВЕРКА РОЛИ АДМИНИСТРАТОРА
+console.log("========== STARSMARKET ADMIN CHECK ==========");
+console.log("Имя:", currentUser.name);
+console.log("ID:", currentUser.id);
+console.log("Роль из Supabase:", profile.role);
+console.log("Роль пользователя:", currentUser.role);
+console.log("Администратор:", isAdmin());
+console.log("=============================================");
+
 }
 // ==========================================
 // ЗАГРУЗКА ПОЛЬЗОВАТЕЛЕЙ ИЗ SUPABASE
