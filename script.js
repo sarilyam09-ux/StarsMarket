@@ -198,31 +198,12 @@ function renderBirthdayPrice(element,originalPrice,user) {
 // СОХРАНЕНИЕ
 // СОХРАНЕНИЕ ДАННЫХ
 
-async function saveData() {
+
+function saveData() {
     // Сохраняем локальные административные аккаунты
     localStorage.setItem("starsMarketUsers", JSON.stringify(users));
-
-    // Сохраняем баланс пользователя в Supabase
-    if (!currentUser) return;
-
-    const { data: { user }, error: authError } =
-        await supabaseClient.auth.getUser();
-
-    if (authError || !user || user.id !== currentUser.id) {
-        return;
-    }
-
-    const { error } = await supabaseClient
-        .from("profiles")
-        .update({
-            balance: currentUser.balance ?? 0
-        })
-        .eq("id", user.id);
-
-    if (error) {
-        console.error("Ошибка сохранения баланса:", error);
-    }
 }
+
 
 // ЗАГРУЗКА
 
@@ -809,47 +790,86 @@ function showPaymentSuccess(total) {
 
 // ПОКУПКА
 
-getElement("#buyAllButton")?.addEventListener("click",()=>{
-    if(!currentUser) return;
 
-    if(!currentUser.cart.length) {
+getElement("#buyAllButton")?.addEventListener("click", async () => {
+    if (!currentUser) return;
+
+    if (!currentUser.cart.length) {
         alert("Корзина пустая!");
         return;
     }
 
-    let total=0;
-    const purchasedItems=[];
+    const button = getElement("#buyAllButton");
+    if (button) button.disabled = true;
 
-    for(const item of currentUser.cart) {
-        const product=products.find(p=>p.id===item.id);
+    try {
+        // Отправляем на сервер только ID товаров и количество.
+        const items = currentUser.cart.map(item => ({
+            id: item.id,
+            quantity: item.quantity
+        }));
 
-        if(!product||!Number.isSafeInteger(item.quantity)||item.quantity<=0) {
-            alert("Ошибка в корзине!");
-            return;
+        const { data, error } = await supabaseClient.rpc(
+            "purchase_products",
+            { p_items: items }
+        );
+
+        if (error) {
+            throw error;
         }
 
-        const discountedUnitPrice=getEffectivePrice(product.price,currentUser);
-        const itemTotal=discountedUnitPrice*item.quantity;
-
-        if(!Number.isSafeInteger(itemTotal)) {
-            alert("Некорректная стоимость!");
-            return;
+        if (!data || data.success !== true) {
+            throw new Error("Сервер не подтвердил покупку");
         }
 
-        total+=itemTotal;
+        // Покупка подтверждена сервером.
+        const purchasedItems = currentUser.cart.map(item => {
+            const product = products.find(p => p.id === item.id);
+            const price = Math.round(
+                product.price * (100 - data.discount) / 100
+            );
 
-        if(!Number.isSafeInteger(total)) {
-            alert("Слишком большая сумма!");
-            return;
-        }
-
-        purchasedItems.push({
-            id:product.id,
-            name:product.name,
-            quantity:item.quantity,
-            price:discountedUnitPrice,
-            originalPrice:product.price
+            return {
+                id: product.id,
+                name: product.name,
+                quantity: item.quantity,
+                price: price,
+                originalPrice: product.price
+            };
         });
+
+        currentUser.balance = data.balance_after;
+
+        currentUser.history = currentUser.history || [];
+        currentUser.history.push({
+            date: new Date().toISOString(),
+            items: purchasedItems,
+            total: data.total
+        });
+
+        currentUser.cart = [];
+
+        // Сохраняем только локальные данные интерфейса.
+        saveData();
+
+        addNotification("Покупка успешно оформлена!");
+
+        updateBalance();
+        renderCart();
+        renderHistory();
+        updateAdminPanel();
+
+        playPaymentSound();
+        showPaymentSuccess(data.total);
+
+    } catch (error) {
+        console.error("Ошибка покупки:", error);
+        alert("Не удалось оформить покупку: " + error.message);
+    } finally {
+        if (button) button.disabled = false;
+    }
+});
+
     }
 
     // У администраторов бесконечный баланс
