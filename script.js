@@ -1376,7 +1376,7 @@ function renderTargetUsers() {
     if(allTargets.some(user=>user.id===previous)) {
     select.value=previous;
 }
-
+}
 
 // УНИВЕРСАЛЬНОЕ ИЗМЕНЕНИЕ БАЛАНСА
 
