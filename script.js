@@ -1602,7 +1602,7 @@ async function changeUserPassword(userId) {
     }
 
     const { data, error } = await supabaseClient.functions.invoke(
-        "admin-change-password",
+        "bright-action",
         {
             body: {
                 targetUserId: userId,
